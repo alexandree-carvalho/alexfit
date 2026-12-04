@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ALEXFIT">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>ALEXFIT</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="ALEXFIT início"><span class="brand-mark">A</span><span>ALEX<span class="brand-accent">FIT</span></span></a>
+    </header>
+    <main id="view" aria-live="polite"></main>
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="nav-item active" data-page="inicio"><span class="nav-icon">⌂</span><span>Início</span></button>
+      <button class="nav-item" data-page="treinos"><span class="nav-icon">▤</span><span>Treinos</span></button>
+      <button class="nav-item" data-page="alimentacao"><span class="nav-icon">◉</span><span>Comida</span></button>
+      <button class="nav-item" data-page="evolucao"><span class="nav-icon">↗</span><span>Evolução</span></button>
+    </nav>
+    <input type="file" id="restore-file" accept="application/json,.json" hidden>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

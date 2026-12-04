@@ -1,0 +1,12 @@
+{
+  "name": "ALEXFIT — seu treino, no seu ritmo",
+  "short_name": "ALEXFIT",
+  "description": "Acompanhe seus treinos, refeições e evolução.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131a",
+  "theme_color": "#10131a",
+  "lang": "pt-BR",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
