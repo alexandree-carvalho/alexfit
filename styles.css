@@ -40,5 +40,5 @@
 .cloud-email{font-weight:700;margin:8px 0 12px}
 .backup-entry{margin:12px 0 4px}
 .calendar-scroll{width:100%;overflow:hidden}
-.heatmap{--heat-cell:calc((100% - 52px)/53);width:100%;max-width:100%;grid-template-rows:repeat(7,var(--heat-cell));grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--heat-cell);gap:1px}
-.day-cell{width:var(--heat-cell);height:var(--heat-cell)}
+.heatmap{width:100%;max-width:100%;aspect-ratio:7.72 / 1;grid-template-columns:repeat(53,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:auto;gap:1px}
+.day-cell{width:auto;height:auto;min-width:0;min-height:0}
