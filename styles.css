@@ -66,3 +66,4 @@
 .confirm-actions .danger-button,.confirm-actions .secondary-button{min-width:108px}
 .danger-button{background:#552626;color:#ffc7c7}
 body{touch-action:pan-x pan-y}
+@media(max-width:599px){.calendar-card{margin-left:-12px;margin-right:-12px;padding-left:8px;padding-right:8px}}
