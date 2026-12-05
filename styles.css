@@ -55,3 +55,14 @@
 .login-form{display:flex;flex-direction:column;gap:10px}
 .login-form .cloud-status{margin-top:4px}
 .login-form .subtle{margin:0}
+
+.account-button svg{width:19px;height:19px;fill:none;stroke:var(--text);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.topbar{justify-content:space-between}
+.cloud-card>.primary-button{margin-top:14px}
+.login-form>.primary-button{margin-top:8px}
+.meal-photo-actions{display:flex;justify-content:flex-end;margin-top:6px}
+.photo-delete-button{border:0;background:none;color:var(--muted);font:600 12px 'DM Sans',sans-serif;padding:7px 0}
+.confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.confirm-actions .danger-button,.confirm-actions .secondary-button{min-width:108px}
+.danger-button{background:#552626;color:#ffc7c7}
+body{touch-action:pan-x pan-y}
