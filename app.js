@@ -11,6 +11,7 @@ const cloudClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, {
 let cloudSession = null;
 let cloudStatus = 'Entre com seu e-mail para ativar a sincronização.';
 let cloudTimer = null;
+let pendingAuthEmail = sessionStorage.getItem('alexfit-pending-auth-email') || '';
 const dayNames = [
   'Segunda',
   'Terça',
@@ -367,6 +368,8 @@ function initCloud() {
   cloudClient.auth.onAuthStateChange((event, session) => {
     cloudSession = session;
     if (event === 'SIGNED_IN' && session) {
+      pendingAuthEmail = '';
+      sessionStorage.removeItem('alexfit-pending-auth-email');
       if (page === 'login' || page === 'evolucao') render();
       syncFromCloud()
     }
@@ -380,13 +383,33 @@ function cloudMarkup() {
   if (!cloudClient) return '<div class="card subtle">A sincronização precisa de internet.</div>';
   if (cloudSession) return `<div class="card cloud-card"><div class="cloud-status">${escapeHtml(cloudStatus)}</div><div class="cloud-email">${escapeHtml(cloudSession.user.email || 'Conta conectada')}</div><button class="secondary-button full" data-action="cloud-signout">Sair da conta</button></div>`;
   return `<div class="card cloud-card"><div class="cloud-status">Entre para sincronizar seus registros entre aparelhos. Você também pode usar o app sem entrar.</div><button class="primary-button full" data-action="open-login">Entrar na conta</button></div>`
-}
-function renderLogin() {
+}function renderLogin() {
+  {
+    let content;
+    if (!cloudClient) content = '<div class="card subtle">A sincronização precisa de internet.</div>';
+    else if (cloudSession) content = `<div class="card cloud-card"><div class="cloud-status">${escapeHtml(cloudStatus)}</div><div class="cloud-email">${escapeHtml(cloudSession.user.email || 'Conta conectada')}</div><button class="secondary-button full" data-action="cloud-signout">Sair da conta</button></div>`;
+    else if (pendingAuthEmail) content = `<form class="card cloud-card login-form" id="otp-form"><label class="form-label" for="login-code">Código enviado para ${escapeHtml(pendingAuthEmail)}</label><input class="input otp-input" id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="8" required><button class="primary-button full" type="submit">Confirmar código</button><button class="text-link" type="button" data-action="resend-login-code">Enviar código novamente</button><button class="text-link" type="button" data-action="change-login-email">Usar outro e-mail</button><div class="cloud-status" role="status">${escapeHtml(cloudStatus)}</div></form>`;
+    else content = `<form class="card cloud-card login-form" id="cloud-form"><label class="form-label" for="cloud-email">Seu e-mail</label><input class="input" id="cloud-email" type="email" placeholder="voce@email.com" autocomplete="email" required><button class="primary-button full" type="submit">Enviar código</button><div class="cloud-status" role="status">${escapeHtml(cloudStatus)}</div><p class="subtle">Digite no app o código enviado por e-mail.</p></form>`;
+    return `<section class="login-screen"><button class="login-back" data-action="login-back">‹ Voltar</button><div class="eyebrow">SUA CONTA ALEXFIT</div><h1 class="page-title">Entre para sincronizar</h1><p class="subtitle">Use o mesmo e-mail nos seus aparelhos para acessar seus registros.</p>${content}</section>`
+  }
   let content;
   if (!cloudClient) content = '<div class="card subtle">A sincronização precisa de internet.</div>';
   else if (cloudSession) content = `<div class="card cloud-card"><div class="cloud-status">${escapeHtml(cloudStatus)}</div><div class="cloud-email">${escapeHtml(cloudSession.user.email || 'Conta conectada')}</div><button class="secondary-button full" data-action="cloud-signout">Sair da conta</button></div>`;
   else content = `<form class="card cloud-card login-form" id="cloud-form"><label class="form-label" for="cloud-email">Seu e-mail</label><input class="input" id="cloud-email" type="email" placeholder="voce@email.com" autocomplete="email" required><button class="primary-button full" type="submit">Enviar link de acesso</button><div class="cloud-status" role="status">${escapeHtml(cloudStatus)}</div><p class="subtle">Sem senha: você recebe um link para entrar.</p></form>`;
   return `<section class="login-screen"><button class="login-back" data-action="login-back">‹ Voltar</button><div class="eyebrow">SUA CONTA ALEXFIT</div><h1 class="page-title">Entre para sincronizar</h1><p class="subtitle">Use o mesmo e-mail nos seus aparelhos para acessar seus registros.</p>${content}</section>`
+}async function requestLoginCode(email) {
+  if (!email || !cloudClient) return;
+  pendingAuthEmail = email;
+  sessionStorage.setItem('alexfit-pending-auth-email', email);
+  cloudStatus = 'Enviando código…';
+  render();
+  const { error } = await cloudClient.auth.signInWithOtp({ email });
+  if (error) {
+    cloudStatus = error.code === 'over_email_send_rate_limit' ? 'Limite de e-mails grátis atingido. Aguarde antes de tentar novamente.' : `Falha ao enviar: ${error.message || 'tente novamente mais tarde.'}`;
+    pendingAuthEmail = '';
+    sessionStorage.removeItem('alexfit-pending-auth-email');
+  } else cloudStatus = `Código enviado para ${email}. Confira também a pasta de spam.`;
+  if (page === 'evolucao' || page === 'login') render()
 }
 function mergeCloudData(local, remote) {
   const base = freshData(), localData = {
@@ -759,6 +782,20 @@ document.getElementById('view').addEventListener('change', e => {
 document.getElementById('view').addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'cloud-form') {
+    requestLoginCode(document.getElementById('cloud-email').value.trim());
+    return
+  }
+  if (e.target.id === 'otp-form') {
+    const token = document.getElementById('login-code').value.trim();
+    cloudStatus = 'Confirmando código…';
+    render();
+    cloudClient.auth.verifyOtp({ email: pendingAuthEmail, token, type: 'email' }).then(({ error }) => {
+      cloudStatus = error ? 'Código inválido ou expirado. Confira o e-mail ou peça outro código.' : 'Acesso confirmado.';
+      if (page === 'evolucao' || page === 'login') render()
+    });
+    return
+  }
+  if (e.target.id === 'cloud-form') {
     const email = document.getElementById('cloud-email').value.trim();
     cloudStatus = 'Enviando o link…';
     render();
@@ -848,6 +885,23 @@ document.addEventListener('click', e => {
     page = 'evolucao';
     render();
     window.scrollTo(0, 0)
+  }
+  if (action === 'resend-login-code') {
+    const email = pendingAuthEmail;
+    if (email) {
+      cloudStatus = 'Enviando código…';
+      render();
+      cloudClient.auth.signInWithOtp({ email }).then(({ error }) => {
+        cloudStatus = error ? 'Não foi possível reenviar o código. Aguarde e tente novamente.' : `Código reenviado para ${email}.`;
+        if (page === 'evolucao' || page === 'login') render()
+      })
+    }
+  }
+  if (action === 'change-login-email') {
+    pendingAuthEmail = '';
+    sessionStorage.removeItem('alexfit-pending-auth-email');
+    cloudStatus = 'Entre com seu e-mail para ativar a sincronização.';
+    render()
   }
   if (action === 'select-day') {
     selectedDay = Number(target.dataset.day);
