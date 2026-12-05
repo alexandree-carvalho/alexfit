@@ -1046,3 +1046,10 @@ body {
   padding: 9px 12px;
   font: 600 12px 'DM Sans',sans-serif
 }
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    .app-shell {
+      padding-top: max(env(safe-area-inset-top), 56px)
+    }
+  }
+}
