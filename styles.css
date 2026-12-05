@@ -67,3 +67,5 @@
 .danger-button{background:#552626;color:#ffc7c7}
 body{touch-action:pan-x pan-y}
 @media(max-width:599px){.calendar-card{margin-left:-12px;margin-right:-12px;padding-left:8px;padding-right:8px}}
+
+.meal-delete-actions{display:flex;justify-content:flex-end;margin-top:10px}.meal-delete-button{border:1px solid #593434;border-radius:10px;background:#241919;color:#e9a3a3;padding:9px 12px;font:600 12px 'DM Sans',sans-serif}
