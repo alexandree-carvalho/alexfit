@@ -17,14 +17,35 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#inicio" aria-label="ALEXFIT início"><span class="brand-mark">A</span><span>ALEX<span class="brand-accent">FIT</span></span></a><button class="icon-button account-button" type="button" data-action="open-login" aria-label="Conta e sincronização"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path></svg></button>
+      <a class="brand" href="#inicio" aria-label="ALEXFIT início">
+        <span class="brand-mark">A</span>
+        <span>ALEX<span class="brand-accent">FIT</span></span>
+      </a>
+      <button class="icon-button account-button" type="button" data-action="open-login" aria-label="Conta e sincronização">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.2"></circle>
+          <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+      </button>
     </header>
     <main id="view" aria-live="polite"></main>
     <nav class="bottom-nav" aria-label="Navegação principal">
-      <button class="nav-item active" data-page="inicio"><span class="nav-icon">⌂</span><span>Início</span></button>
-      <button class="nav-item" data-page="treinos"><span class="nav-icon">▤</span><span>Treinos</span></button>
-      <button class="nav-item" data-page="alimentacao"><span class="nav-icon">◉</span><span>Comida</span></button>
-      <button class="nav-item" data-page="evolucao"><span class="nav-icon">↗</span><span>Evolução</span></button>
+      <button class="nav-item active" data-page="inicio">
+        <span class="nav-icon">⌂</span>
+        <span>Início</span>
+      </button>
+      <button class="nav-item" data-page="treinos">
+        <span class="nav-icon">▤</span>
+        <span>Treinos</span>
+      </button>
+      <button class="nav-item" data-page="alimentacao">
+        <span class="nav-icon">◉</span>
+        <span>Comida</span>
+      </button>
+      <button class="nav-item" data-page="evolucao">
+        <span class="nav-icon">↗</span>
+        <span>Evolução</span>
+      </button>
     </nav>
     <input type="file" id="restore-file" accept="application/json,.json" hidden>
     <div class="toast" id="toast" role="status"></div>
