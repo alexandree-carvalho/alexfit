@@ -1053,3 +1053,15 @@ body {
     }
   }
 }
+
+.otp-input {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: .3em;
+  padding-left: .3em
+}
+.login-form .text-link {
+  align-self: flex-start;
+  padding: 4px 0
+}
