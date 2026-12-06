@@ -979,6 +979,13 @@ button {
 .login-form .subtle {
   margin: 0
 }
+.otp-input {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  padding-left: .18em
+}
 .account-button svg {
   width: 19px;
   height: 19px;
