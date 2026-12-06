@@ -1,4 +1,4 @@
-const CACHE = 'alexfit-v20';
+const CACHE = 'alexfit-v21';
 const ASSETS = [
   './',
   './index.html',
