@@ -1046,8 +1046,15 @@ document.addEventListener('click', e => {
     document.getElementById('restore-file').click()
   }
 });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {
-});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (window.alexfitWorkerReloading) return;
+    window.alexfitWorkerReloading = true;
+    location.reload()
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {
+  })
+}
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => {
   if (e.touches.length > 1) e.preventDefault()

@@ -1,4 +1,4 @@
-const CACHE = 'alexfit-v21';
+const CACHE = 'alexfit-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -13,11 +13,16 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    if (response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy))
+  const updateOnLoad = event.request.mode === 'navigate' || /\/(?:app\.js|index\.html)$/.test(url.pathname);
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request);
+    try {
+      if (!updateOnLoad && cached) return cached;
+      const response = await fetch(event.request, updateOnLoad ? { cache: 'no-store' } : {});
+      if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
+      return response
+    } catch {
+      return cached || caches.match('./index.html')
     }
-    return response
-  }).catch(() => caches.match('./index.html'))))
+  })())
 });
