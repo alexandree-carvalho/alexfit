@@ -582,6 +582,8 @@ function renderFood() {
 function renderProgress() {
   const weights = state.weights.slice().sort((a, b) => a.date.localeCompare(b.date));
   const latest = weights[weights.length - 1];
+  const profile = state.profile;
+  const profileMarkup = profile ? `<section class="card" style="margin:12px 0"><div class="entry-main">Seu objetivo</div><div class="entry-sub">${escapeHtml(profile.goal || '—')} · ${escapeHtml(profile.age || '—')} anos · ${escapeHtml(profile.height || '—')} cm · ${escapeHtml(profile.trainingDays || '—')} dias/semana · ${escapeHtml(profile.sessionMinutes || '—')} min por treino</div>${profile.reference ? `<div class="entry-sub">Referência estética: ${escapeHtml(profile.reference)}</div>` : ''}</section>` : '
   const photoMarkup = state.photos.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<article class="entry-card"><img class="entry-photo" src="${p.data}" alt="Foto de evolução"><div style="flex:1"><div class="entry-main">Foto de evolução</div><div class="entry-sub">${fmtDate(dateFromKey(p.date), {
     day: 'numeric',
     month: 'long',
@@ -592,7 +594,7 @@ function renderProgress() {
     month: 'long',
     year: 'numeric'
   })}</div></div><button class="delete-button" data-action="delete-measurement" data-id="${m.id}" aria-label="Apagar medida">×</button></article>`).join('');
-  return `<div class="eyebrow">ALEXFIT · EVOLUÇÃO</div><h1 class="page-title">Seu progresso</h1><p class="subtitle">Pequenos registros mostram o caminho.</p><button class="secondary-button backup-entry" data-action="open-backup">Backup e restauração</button>${cloudMarkup()}<form class="card form-card" id="weight-form"><div class="form-group"><label class="form-label" for="weight-value">Registrar peso · kg</label><div class="form-row"><input class="input" id="weight-value" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="Ex.: 72,5" required><input class="input" id="weight-date" type="date" value="${localDate()}" max="${localDate()}" required></div></div><button class="primary-button full" type="submit">Salvar peso</button></form><section class="section"><div class="section-head"><h2 class="section-title">Peso corporal</h2></div>${latest ? `<div class="card"><div class="weight-highlight"><div><div class="stat-label">Registro mais recente</div><div class="weight-big">${escapeHtml(latest.value)} <small>kg</small></div></div><div class="weight-date">${fmtDate(dateFromKey(latest.date), {
+  return `<div class="eyebrow">ALEXFIT · EVOLUÇÃO</div><h1 class="page-title">Seu progresso</h1><p class="subtitle">Pequenos registros mostram o caminho.</p>${profileMarkup}<button class="secondary-button backup-entry" data-action="open-backup">Backup e restauração</button>${cloudMarkup()}<form class="card form-card" id="weight-form"><div class="form-group"><label class="form-label" for="weight-value">Registrar peso · kg</label><div class="form-row"><input class="input" id="weight-value" type="number" inputmode="decimal" min="20" max="300" step="0.1" placeholder="Ex.: 72,5" required><input class="input" id="weight-date" type="date" value="${localDate()}" max="${localDate()}" required></div></div><button class="primary-button full" type="submit">Salvar peso</button></form><section class="section"><div class="section-head"><h2 class="section-title">Peso corporal</h2></div>${latest ? `<div class="card"><div class="weight-highlight"><div><div class="stat-label">Registro mais recente</div><div class="weight-big">${escapeHtml(latest.value)} <small>kg</small></div></div><div class="weight-date">${fmtDate(dateFromKey(latest.date), {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -724,7 +726,7 @@ document.getElementById('view').addEventListener('input', e => {
     save()
   }
 });
-document.getElementById('view').addEventListener('change', e => {
+document.addEventListener('change', e => {
   if (e.target.matches('[data-action="exercise-done"]')) {
     const index = Number(e.target.dataset.index);
     state.days[selectedDay].exercises[index].done = e.target.checked;
