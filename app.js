@@ -583,7 +583,7 @@ function renderProgress() {
   const weights = state.weights.slice().sort((a, b) => a.date.localeCompare(b.date));
   const latest = weights[weights.length - 1];
   const profile = state.profile;
-  const profileMarkup = profile ? `<section class="card" style="margin:12px 0"><div class="entry-main">Seu objetivo</div><div class="entry-sub">${escapeHtml(profile.goal || '—')} · ${escapeHtml(profile.age || '—')} anos · ${escapeHtml(profile.height || '—')} cm · ${escapeHtml(profile.trainingDays || '—')} dias/semana · ${escapeHtml(profile.sessionMinutes || '—')} min por treino</div>${profile.reference ? `<div class="entry-sub">Referência estética: ${escapeHtml(profile.reference)}</div>` : ''}</section>` : '
+  const profileMarkup = profile ? `<section class="card" style="margin:12px 0"><div class="entry-main">Seu objetivo</div><div class="entry-sub">${escapeHtml(profile.goal || '—')} · ${escapeHtml(profile.age || '—')} anos · ${escapeHtml(profile.heightCm || '—')} cm · ${escapeHtml(profile.plannedTrainingDays || '—')} dias/semana · ${escapeHtml(profile.sessionMinutes || '—')} min por treino</div>${profile.reference ? `<div class="entry-sub">Referência estética: ${escapeHtml(profile.reference)}</div>` : ''}</section>` : '
   const photoMarkup = state.photos.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<article class="entry-card"><img class="entry-photo" src="${p.data}" alt="Foto de evolução"><div style="flex:1"><div class="entry-main">Foto de evolução</div><div class="entry-sub">${fmtDate(dateFromKey(p.date), {
     day: 'numeric',
     month: 'long',
@@ -761,29 +761,27 @@ document.addEventListener('change', e => {
     render();
     showToast('Foto comprimida e salva')
   }).catch(() => showToast('Não foi possível carregar a foto'));
-  if (e.target.id === 'restore-file' && e.target.files[0]) {
-    const file = e.target.files[0];
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result);
-        const incoming = parsed.data || parsed;
-        if (!incoming.days || !incoming.completion || !incoming.meals) throw new Error();
-        state = {
-          ...freshData(),
-          ...incoming
-        };
-        save();
-        page = 'inicio';
-        render();
-        showToast('Backup restaurado')
-      } catch {
-        showToast('Não foi possível ler esse backup')
-      }
-      e.target.value = ''
-    };
-    reader.readAsText(file)
-  }
+
+document.getElementById('restore-file').addEventListener('change', e => {
+  if (!e.target.files[0]) return;
+  const file = e.target.files[0];
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const incoming = parsed.data || parsed;
+      if (!incoming.days || !incoming.completion || !incoming.meals) throw new Error();
+      state = { ...freshData(), ...incoming };
+      save();
+      page = 'inicio';
+      render();
+      showToast('Backup restaurado')
+    } catch {
+      showToast('Não foi possível ler esse backup')
+    }
+    e.target.value = ''
+  };
+  reader.readAsText(file)
 });
 document.getElementById('view').addEventListener('submit', e => {
   e.preventDefault();
