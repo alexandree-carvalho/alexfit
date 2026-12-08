@@ -583,7 +583,7 @@ function renderProgress() {
   const weights = state.weights.slice().sort((a, b) => a.date.localeCompare(b.date));
   const latest = weights[weights.length - 1];
   const profile = state.profile;
-  const profileMarkup = profile ? `<section class="card" style="margin:12px 0"><div class="entry-main">Seu objetivo</div><div class="entry-sub">${escapeHtml(profile.goal || '—')} · ${escapeHtml(profile.age || '—')} anos · ${escapeHtml(profile.heightCm || '—')} cm · ${escapeHtml(profile.plannedTrainingDays || '—')} dias/semana · ${escapeHtml(profile.sessionMinutes || '—')} min por treino</div>${profile.reference ? `<div class="entry-sub">Referência estética: ${escapeHtml(profile.reference)}</div>` : ''}</section>` : '
+  const profileMarkup = profile ? `<section class="card" style="margin:12px 0"><div class="entry-main">Seu objetivo</div><div class="entry-sub">${escapeHtml(profile.goal)} · ${escapeHtml(profile.age)} anos · ${escapeHtml(profile.heightCm)} cm · ${escapeHtml(profile.plannedTrainingDays)} dias/semana · ${escapeHtml(profile.sessionMinutes)} min por treino</div><div class="entry-sub">Referência estética: ${escapeHtml(profile.reference)}</div></section>` : "";
   const photoMarkup = state.photos.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<article class="entry-card"><img class="entry-photo" src="${p.data}" alt="Foto de evolução"><div style="flex:1"><div class="entry-main">Foto de evolução</div><div class="entry-sub">${fmtDate(dateFromKey(p.date), {
     day: 'numeric',
     month: 'long',
