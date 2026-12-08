@@ -762,6 +762,7 @@ document.addEventListener('change', e => {
     showToast('Foto comprimida e salva')
   }).catch(() => showToast('Não foi possível carregar a foto'));
 
+});
 document.getElementById('restore-file').addEventListener('change', e => {
   if (!e.target.files[0]) return;
   const file = e.target.files[0];
